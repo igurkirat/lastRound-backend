@@ -1,2 +1,3 @@
-# lastRound-backend
-An AI interview coach that supports any domain by dynamically generating interview questions, evaluating answers using LLMs and voice confidence signals, and building skill-based profiles for users.
+# LastRound – AI Interview Coach
+
+A flexible, AI-powered interview preparation platform that dynamically generates interview questions, evaluates answers, and builds skill profiles across any domain.
