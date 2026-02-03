@@ -8,8 +8,12 @@ export async function evaluateContent({
   answerText,
   difficulty
 }) {
+  const signalsText = expectedSignals && expectedSignals.length > 0
+    ? expectedSignals.join(", ")
+    : "General technical knowledge, problem-solving approach, communication clarity";
+
   const prompt = `
-You are a senior interviewer.
+You are a senior interviewer conducting a technical interview.
 
 Domain: ${domain}
 Role: ${role}
@@ -18,28 +22,51 @@ Difficulty: ${difficulty}
 Question:
 ${question}
 
-Expected Signals:
-${expectedSignals.join(", ")}
+Expected Signals to Look For:
+${signalsText}
 
 Candidate Answer:
 ${answerText}
 
-Evaluate strictly against the expected signals.
+Evaluate the candidate's answer strictly against the expected signals. Be fair but thorough.
 
-Return STRICT JSON:
+Return STRICT JSON only (no markdown, no code blocks):
 {
   "score": number (0-10),
-  "strengths": [],
-  "gaps": [],
-  "reasoning": ""
+  "strengths": array of strings,
+  "gaps": array of strings,
+  "reasoning": string
 }
 `;
 
-  const res = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    temperature: 0.3,
-    messages: [{ role: "user", content: prompt }]
-  });
+  try {
+    const res = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      temperature: 0.3,
+      response_format: { type: "json_object" },
+      messages: [{ role: "user", content: prompt }]
+    });
 
-  return JSON.parse(res.choices[0].message.content);
+    const content = res.choices[0].message.content;
+    // Handle case where response might be wrapped in markdown code blocks
+    const cleanedContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    const parsed = JSON.parse(cleanedContent);
+
+    // Validate and normalize the response
+    return {
+      score: Math.max(0, Math.min(10, parsed.score || 5)),
+      strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
+      gaps: Array.isArray(parsed.gaps) ? parsed.gaps : [],
+      reasoning: parsed.reasoning || ""
+    };
+  } catch (error) {
+    console.error("Error in content evaluation:", error);
+    // Return a safe fallback
+    return {
+      score: 5,
+      strengths: ["Answer provided"],
+      gaps: ["Could not evaluate due to processing error"],
+      reasoning: "Evaluation service encountered an error"
+    };
+  }
 }
