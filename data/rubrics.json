@@ -1,0 +1,6 @@
+{
+  "default": {
+    "focus": ["Correctness", "Depth", "Trade-offs"]
+  }
+}
+

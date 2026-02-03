@@ -1,0 +1,18 @@
+{
+  "domain": "Software Engineering",
+  "topics": [
+    {
+      "id": "backend",
+      "label": "Backend",
+      "defaultSelected": true,
+      "children": [
+        {
+          "id": "backend.node",
+          "label": "Node.js",
+          "defaultSelected": true
+        }
+      ]
+    }
+  ]
+}
+
